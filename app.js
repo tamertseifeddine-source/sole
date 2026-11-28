@@ -766,6 +766,9 @@ $("closeCheckout").addEventListener("click", () => {
 /* ============================================
    ORDER SUBMISSION
 ============================================ */
+/* ============================================
+   ORDER SUBMISSION
+============================================ */
 
 checkoutForm.addEventListener("submit", async event => {
     event.preventDefault();
@@ -787,7 +790,9 @@ checkoutForm.addEventListener("submit", async event => {
     const deliveryType = getDeliveryType();
 
     const communeElement = $("commune");
-    const commune = communeElement ? communeElement.value.trim() : "";
+    const commune = communeElement
+        ? communeElement.value.trim()
+        : "";
 
     if (!deliveryType) {
         showMessage("Please select delivery type.");
@@ -806,66 +811,148 @@ checkoutForm.addEventListener("submit", async event => {
 
     const deliveryPrice = getDeliveryPrice();
 
+    // =========================
+    // PRODUCTS
+    // =========================
+
+    const orderProducts = cartItems.map(item => ({
+        id: item.product.id || null,
+
+        name: item.product.name,
+
+        productName: item.product.name,
+
+        brand: item.product.brand || "غير محدد",
+
+        size: String(item.size),
+
+        color: item.product.color || "غير محدد",
+
+        quantity: 1,
+
+        price: Number(item.product.price),
+
+        unitPrice: Number(item.product.price)
+    }));
+
+    // =========================
+    // CALCULATIONS
+    // =========================
+
+    const quantity = orderProducts.reduce(
+        (sum, item) => sum + item.quantity,
+        0
+    );
+
+    const productsTotal = orderProducts.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
+
+    const discount = 0;
+
+    const priceBeforeDiscount = productsTotal;
+
+    const finalProductsTotal = productsTotal - discount;
+
+    const finalTotal = finalProductsTotal + deliveryPrice;
+
+    // =========================
+    // ORDER DATA
+    // =========================
+
     const order = {
         firstName,
         lastName,
         phone,
+
         wilaya,
         commune,
+
         deliveryType,
         deliveryPrice,
-        products: cartItems.map(item => ({
-            name: item.product.name,
-            brand: item.product.brand,
-            size: String(item.size),
-            price: Number(item.product.price),
-            quantity: 1
-        })),
-        total: getCartTotal() + deliveryPrice
+
+        products: orderProducts,
+
+        quantity,
+
+        productsTotal: finalProductsTotal,
+
+        priceBeforeDiscount,
+
+        discount,
+
+        total: finalTotal
     };
 
-    const submitButton = checkoutForm.querySelector('[type="submit"]');
+    console.log("ORDER DATA:", order);
+
+    // =========================
+    // SUBMIT
+    // =========================
+
+    const submitButton = checkoutForm.querySelector(
+        '[type="submit"]'
+    );
 
     submittingOrder = true;
+
     submitButton.disabled = true;
     submitButton.textContent = "Sending...";
 
     try {
+
         const response = await fetch(api("/order"), {
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify(order)
         });
 
-        const result = await response.json().catch(() => ({}));
+        const result = await response.json();
 
         if (!response.ok || result.success !== true) {
-            throw new Error(result.message || "Order could not be sent.");
+            throw new Error(
+                result.message || "Order could not be sent."
+            );
         }
 
         showMessage("Order sent successfully ✓");
 
+        // Clear cart only after successful submission.
+
         cartItems = [];
+
         updateCart();
 
         checkoutForm.reset();
+
         checkoutPanel.classList.remove("open");
 
         updateDelivery();
 
     } catch (error) {
+
         console.error("Order error:", error);
-        showMessage(error.message || "Error sending order. Please try again.");
+
+        showMessage(
+            error.message ||
+            "Error sending order. Please try again."
+        );
 
     } finally {
+
         submittingOrder = false;
+
         submitButton.disabled = false;
-        submitButton.textContent = "CONFIRMER LA COMMANDE →";
+
+        submitButton.textContent =
+            "CONFIRMER LA COMMANDE →";
     }
 });
-
 
 /* ============================================
    CLOSE PRODUCT / ESCAPE

@@ -1,347 +1,83 @@
 /* ============================================
-   SOLE — PRODUCTION APP.JS
-   FRONTEND FIRST — BACKEND SECOND
+   SOLE — STABLE PRODUCTION APP
+   HTML PRODUCTS ARE NEVER DELETED
 ============================================ */
 
-
-/* ============================================
-   API CONFIGURATION
-============================================ */
+"use strict";
 
 const API_URL = "https://produit-backend-e5gs.onrender.com";
 
-
-/* ============================================
-   API HELPER
-============================================ */
-
-function getApiUrl(path) {
-    return `${API_URL.replace(/\/$/, "")}${path}`;
+function api(path) {
+    return API_URL.replace(/\/+$/, "") + path;
 }
 
-function getImageUrl(image) {
+function imageUrl(value) {
+    if (!value) return "";
 
-    if (!image) return "";
+    const image = String(value).trim();
 
-    if (
-        image.startsWith("https://") ||
-        image.startsWith("http://") ||
-        image.startsWith("data:")
-    ) {
+    if (/^(https?:|data:|blob:)/i.test(image)) {
         return image;
     }
 
     if (image.startsWith("/uploads/")) {
-        return getApiUrl(image);
+        return api(image);
+    }
+
+    if (image.startsWith("uploads/")) {
+        return api("/" + image);
     }
 
     return image;
 }
 
-
-/* ============================================
-   PRODUCTS
-============================================ */
-
-let products = [];
-
-
-/* ============================================
-   LOAD PRODUCTS FROM HTML
-   HTML IS THE PRIMARY SOURCE
-============================================ */
-
-function loadProductsFromHTML() {
-
-    const shoeWall = document.getElementById("shoeWall");
-
-    if (!shoeWall) return;
-
-    const shoeElements = shoeWall.querySelectorAll(".shoe-place");
-
-    products = Array.from(shoeElements).map(shoe => {
-
-        const image = shoe.querySelector(
-            ".shoe-image, .shoe-imagex"
-        );
-
-        const sizes = (shoe.dataset.sizes || "")
-            .split(",")
-            .map(size => size.trim())
-            .filter(Boolean);
-
-        const product = {
-
-            id: shoe.dataset.id || null,
-
-            name: shoe.dataset.name || "",
-
-            brand: shoe.dataset.brand || "",
-
-            color: shoe.dataset.color || "",
-
-            price: Number(shoe.dataset.price) || 0,
-
-            sizes,
-
-            image: image
-                ? getImageUrl(
-                    image.getAttribute("src") || image.src
-                )
-                : "",
-
-            element: shoe,
-
-            imageElement: image
-
-        };
-
-        if (image) {
-            image.src = product.image;
-        }
-
-        return product;
-
-    });
-
-    setupProductClicks();
-
-    console.log("HTML products loaded:", products);
-
-}
-
-
-/* ============================================
-   LOAD PRODUCTS FROM SERVER
-   NEVER REMOVE HTML PRODUCTS IF SERVER IS EMPTY
-============================================ */
-
-async function loadProductsFromServer() {
-
-    try {
-
-        const response = await fetch(
-            getApiUrl("/products")
-        );
-
-        if (!response.ok) {
-            throw new Error("Server response error");
-        }
-
-        const data = await response.json();
-
-        if (!data.success || !Array.isArray(data.products)) {
-            throw new Error("Invalid products response");
-        }
-
-        // Empty server response must NEVER delete HTML products.
-        if (data.products.length === 0) {
-
-            console.log(
-                "Backend returned an empty list. Keeping HTML products."
-            );
-
-            return;
-
-        }
-
-        const shoeWall = document.getElementById("shoeWall");
-
-        if (!shoeWall) return;
-
-        // Build new elements before replacing anything.
-        const fragment = document.createDocumentFragment();
-
-        const newProducts = data.products.map(product => {
-
-            const shoe = document.createElement("div");
-
-            shoe.className = "shoe-place";
-
-            shoe.dataset.id = product.id || "";
-
-            shoe.dataset.name = product.name || "";
-
-            shoe.dataset.brand = product.brand || "";
-
-            shoe.dataset.color = product.color || "";
-
-            shoe.dataset.price = product.price || 0;
-
-            shoe.dataset.sizes = Array.isArray(product.sizes)
-                ? product.sizes.join(",")
-                : "";
-
-            const light = document.createElement("div");
-
-            light.className = "shoe-light";
-
-            const shelf = document.createElement("div");
-
-            shelf.className = "shelf";
-
-            const img = document.createElement("img");
-
-            img.className = "shoe-image";
-
-            img.alt = product.name || "Sneaker";
-
-            img.loading = "lazy";
-
-            img.src = getImageUrl(product.image);
-
-            const name = document.createElement("div");
-
-            name.className = "shoe-name";
-
-            name.textContent = product.name || "";
-
-            shoe.append(
-                light,
-                shelf,
-                img,
-                name
-            );
-
-            fragment.appendChild(shoe);
-
-            return {
-
-                id: product.id,
-
-                name: product.name || "",
-
-                brand: product.brand || "",
-
-                color: product.color || "",
-
-                price: Number(product.price) || 0,
-
-                sizes: Array.isArray(product.sizes)
-                    ? product.sizes
-                    : [],
-
-                image: getImageUrl(product.image),
-
-                element: shoe,
-
-                imageElement: img
-
-            };
-
-        });
-
-        // Do not replace the currently displayed products
-        // while a product or cart interaction is active.
-        if (
-            selectedProduct ||
-            cartItems.length > 0
-        ) {
-
-            console.log(
-                "Backend products received. Keeping current display during interaction."
-            );
-
-            return;
-
-        }
-
-        // Replace HTML only when the server has real products.
-        shoeWall.replaceChildren(fragment);
-
-        products = newProducts;
-
-        setupProductClicks();
-
-        console.log("Backend products loaded:", products);
-
-    } catch (error) {
-
-        console.warn(
-            "Backend unavailable. Keeping HTML products.",
-            error
-        );
-
-    }
-
-}
-
-
-/* ============================================
-   ELEMENTS
-============================================ */
+const $ = id => document.getElementById(id);
 
 const store = document.querySelector(".store");
+const cameraScene = $("cameraScene");
+const shoeWall = $("shoeWall");
 
-const cameraScene = document.getElementById("cameraScene");
+const productPanel = $("productPanel");
+const brandElement = $("brand");
+const productNameElement = $("productName");
+const productPriceElement = $("productPrice");
+const sizesContainer = $("sizes");
 
-const cart = document.getElementById("cart");
+const addButton = $("addButton");
+const buyNowButton = $("buyNowButton");
 
-const cartProducts = document.getElementById("cartProducts");
+const cart = $("cart");
+const cartProducts = $("cartProducts");
+const cartNumber = $("cartNumber");
+const totalPriceElement = $("totalPrice");
 
-const message = document.getElementById("message");
+const checkoutPanel = $("checkoutPanel");
+const checkoutForm = $("checkoutForm");
+const checkoutProducts = $("checkoutProducts");
+const checkoutTotal = $("checkoutTotal");
 
-const productPanel = document.getElementById("productPanel");
+const wilayaSelect = $("wilaya");
+const communeGroup = $("communeGroup");
+const deliveryPriceElement = $("deliveryPrice");
 
-const brand = document.getElementById("brand");
+const messageElement = $("message");
 
-const productName = document.getElementById("productName");
-
-const productPrice = document.getElementById("productPrice");
-
-const sizesContainer = document.getElementById("sizes");
-
-const addButton = document.getElementById("addButton");
-
-const buyNowButton = document.getElementById("buyNowButton");
-
-const checkoutPanel = document.getElementById("checkoutPanel");
-
-const checkoutForm = document.getElementById("checkoutForm");
-
-const checkoutProducts = document.getElementById("checkoutProducts");
-
-const checkoutTotal = document.getElementById("checkoutTotal");
-
-const wilayaSelect = document.getElementById("wilaya");
-
-const communeGroup = document.getElementById("communeGroup");
-
-const deliveryPriceElement = document.getElementById("deliveryPrice");
-
-const deliveryRadios = document.querySelectorAll(
-    'input[name="deliveryType"]'
-);
-
-
-/* ============================================
-   VARIABLES
-============================================ */
-
-let selectedProduct = null;
-
-let selectedSize = null;
-
+let products = [];
 let cartItems = [];
-
-let messageTimer;
-
-
-/* ============================================
-   CAMERA
-============================================ */
+let selectedProduct = null;
+let selectedSize = null;
+let messageTimer = null;
+let submittingOrder = false;
 
 const CAMERA_ZOOM = 1.55;
-
 const CAMERA_CENTER_Y = 0.52;
 
 
 /* ============================================
-   DELIVERY PRICES - 58 WILAYAS
+   DELIVERY PRICES
 ============================================ */
 
 const deliveryPrices = {
-
     "Adrar": { domicile: 1400, bureau: 970 },
     "Chlef": { domicile: 850, bureau: 520 },
     "Laghouat": { domicile: 950, bureau: 620 },
@@ -396,16 +132,9 @@ const deliveryPrices = {
     "Touggourt": { domicile: 950, bureau: 670 },
     "El Meghaier": { domicile: 950 },
     "El Meniaa": { domicile: 1000, bureau: 670 }
-
 };
 
-
-/* ============================================
-   COMMUNES
-============================================ */
-
 const communes = {
-
     "Adrar": ["Adrar"],
     "Chlef": ["Chlef", "Tenes"],
     "Laghouat": ["Laghouat"],
@@ -421,38 +150,19 @@ const communes = {
     "Tlemcen": ["Tlemcen", "Remchi", "Maghnia"],
     "Tiaret": ["Tiaret"],
     "Tizi Ouzou": ["Tizi Ouzou"],
-
     "Alger": [
-        "Ouled Fayet",
-        "Bir Touta",
-        "Kouba",
-        "Baraki",
-        "Birkhadem",
-        "Les Eucalyptus",
-        "Reghaia",
-        "Bordj El Kiffan"
+        "Ouled Fayet", "Bir Touta", "Kouba", "Baraki",
+        "Birkhadem", "Les Eucalyptus", "Reghaia", "Bordj El Kiffan"
     ],
-
     "Djelfa": ["Djelfa", "Ouled Djellal"],
     "Jijel": ["Jijel", "Taher"],
     "Setif": ["Setif", "El Eulma"],
     "Saida": ["Saida"],
     "Skikda": ["Skikda"],
-
-    "Sidi Bel Abbes": [
-        "Sidi Bel Abbes Benhamouda 22",
-        "Sidi Bel Abbes La Macta3 22"
-    ],
-
+    "Sidi Bel Abbes": ["Sidi Bel Abbes Benhamouda 22", "Sidi Bel Abbes La Macta3 22"],
     "Annaba": ["Annaba", "El Bouni"],
     "Guelma": ["Guelma"],
-
-    "Constantine": [
-        "Constantine Belle Vue",
-        "Constantine Nouvelle Ville",
-        "Constantine Zouaghi 25"
-    ],
-
+    "Constantine": ["Constantine Belle Vue", "Constantine Nouvelle Ville", "Constantine Zouaghi 25"],
     "Medea": ["Medea"],
     "Mostaganem": ["Mostaganem"],
     "M'Sila": ["M'Sila", "Bou Saada"],
@@ -480,345 +190,269 @@ const communes = {
     "In Salah": ["Ain Salah"],
     "Touggourt": ["Touggourt"],
     "El Meniaa": ["El Meniaa"]
-
 };
 
 
 /* ============================================
-   PRICE
+   HELPERS
 ============================================ */
 
-function formatPrice(price) {
+function formatPrice(value) {
+    return Number(value || 0).toLocaleString("fr-FR") + " DA";
+}
 
-    return Number(price).toLocaleString("fr-FR") + " DA";
+function showMessage(text) {
+    if (!messageElement) return;
 
+    messageElement.textContent = text;
+    messageElement.classList.add("show");
+
+    clearTimeout(messageTimer);
+
+    messageTimer = setTimeout(() => {
+        messageElement.classList.remove("show");
+    }, 3000);
 }
 
 function getCartTotal() {
+    return cartItems.reduce((sum, item) => {
+        return sum + Number(item.product.price || 0);
+    }, 0);
+}
 
-    return cartItems.reduce(
-        (total, item) => {
-            return total + Number(item.product.price);
-        },
-        0
+function normalizeProduct(product, element = null) {
+    return {
+        id: product.id || null,
+        name: String(product.name || "").trim(),
+        brand: String(product.brand || "").trim(),
+        color: String(product.color || "").trim(),
+        price: Number(product.price) || 0,
+        sizes: Array.isArray(product.sizes)
+            ? product.sizes.map(String)
+            : String(product.sizes || "")
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean),
+        image: imageUrl(product.image || ""),
+        element,
+        imageElement: element
+            ? element.querySelector("img")
+            : null
+    };
+}
+
+function productKey(product) {
+    if (product.id !== null && product.id !== undefined && product.id !== "") {
+        return "id:" + String(product.id);
+    }
+
+    return (
+        "name:" +
+        product.name.toLowerCase() +
+        "|brand:" +
+        product.brand.toLowerCase()
     );
-
 }
 
 
 /* ============================================
-   DELIVERY
+   HTML PRODUCTS
+   THESE PRODUCTS ARE NEVER REMOVED BY BACKEND
 ============================================ */
 
-function getDeliveryType() {
+function readHTMLProducts() {
+    if (!shoeWall) return [];
 
-    const selected = document.querySelector(
-        'input[name="deliveryType"]:checked'
-    );
+    return Array.from(shoeWall.querySelectorAll(".shoe-place"))
+        .map(element => {
+            const img = element.querySelector("img");
 
-    return selected ? selected.value : null;
+            const product = normalizeProduct({
+                id: element.dataset.id || null,
+                name: element.dataset.name,
+                brand: element.dataset.brand,
+                color: element.dataset.color,
+                price: element.dataset.price,
+                sizes: element.dataset.sizes,
+                image: img
+                    ? img.getAttribute("src")
+                    : ""
+            }, element);
 
-}
-
-function getDeliveryPrice() {
-
-    const wilaya = wilayaSelect.value;
-
-    const type = getDeliveryType();
-
-    if (!wilaya || !type || !deliveryPrices[wilaya]) {
-        return 0;
-    }
-
-    return deliveryPrices[wilaya][type] || 0;
-
-}
-
-
-/* ============================================
-   COMMUNE FIELD
-============================================ */
-
-function updateCommuneField() {
-
-    if (!communeGroup) return;
-
-    const wilaya = wilayaSelect.value;
-
-    const type = getDeliveryType();
-
-    if (type === "domicile") {
-
-        communeGroup.style.display = "flex";
-
-        communeGroup.innerHTML = `
-            <label for="commune">Commune</label>
-            <input
-                type="text"
-                id="commune"
-                name="commune"
-                placeholder="Enter your commune"
-                autocomplete="address-level2"
-                required
-            >
-        `;
-
-        return;
-
-    }
-
-    if (type === "bureau") {
-
-        communeGroup.style.display = "flex";
-
-        const wilayaCommunes = communes[wilaya] || [];
-
-        if (wilayaCommunes.length === 0) {
-
-            communeGroup.innerHTML = `
-                <label for="commune">Commune</label>
-                <input
-                    type="text"
-                    id="commune"
-                    name="commune"
-                    placeholder="Enter your commune"
-                    autocomplete="address-level2"
-                    required
-                >
-            `;
-
-            return;
-
-        }
-
-        communeGroup.innerHTML = `
-            <label for="commune">Commune</label>
-            <select id="commune" name="commune" required>
-                <option value="">Select your commune</option>
-            </select>
-        `;
-
-        const communeSelect = document.getElementById("commune");
-
-        wilayaCommunes.forEach(commune => {
-
-            const option = document.createElement("option");
-
-            option.value = commune;
-
-            option.textContent = commune;
-
-            communeSelect.appendChild(option);
-
-        });
-
-        return;
-
-    }
-
-    communeGroup.style.display = "none";
-
-    communeGroup.innerHTML = "";
-
-}
-
-
-/* ============================================
-   UPDATE DELIVERY
-============================================ */
-
-function updateDelivery() {
-
-    if (!wilayaSelect) return;
-
-    const wilaya = wilayaSelect.value;
-
-    const bureauRadio = document.querySelector(
-        'input[name="deliveryType"][value="bureau"]'
-    );
-
-    if (bureauRadio) {
-
-        const bureauLabel =
-            bureauRadio.closest("label") ||
-            bureauRadio.parentElement;
-
-        const hasBureau =
-            deliveryPrices[wilaya] &&
-            deliveryPrices[wilaya].bureau !== undefined;
-
-        if (bureauLabel) {
-
-            bureauLabel.style.display = hasBureau ? "" : "none";
-
-        }
-
-        if (!hasBureau && bureauRadio.checked) {
-
-            const domicileRadio = document.querySelector(
-                'input[name="deliveryType"][value="domicile"]'
-            );
-
-            if (domicileRadio) {
-                domicileRadio.checked = true;
+            if (img && product.image) {
+                img.src = product.image;
             }
 
+            return product;
+        })
+        .filter(product => product.name);
+}
+
+function registerProductClick(element) {
+    if (element.dataset.clickReady === "true") return;
+
+    element.dataset.clickReady = "true";
+
+    element.addEventListener("click", event => {
+        event.stopPropagation();
+
+        const product = products.find(item => item.element === element);
+
+        if (!product) return;
+
+        if (selectedProduct && selectedProduct.element === element) {
+            closeProduct();
+            return;
         }
 
-    }
+        if (selectedProduct) return;
 
-    updateCommuneField();
+        openProduct(product);
+    });
+}
 
-    const deliveryPrice = getDeliveryPrice();
+function registerAllProductClicks() {
+    if (!shoeWall) return;
 
-    if (deliveryPriceElement) {
-
-        deliveryPriceElement.textContent =
-            formatPrice(deliveryPrice);
-
-    }
-
-    if (checkoutTotal) {
-
-        checkoutTotal.textContent =
-            formatPrice(getCartTotal() + deliveryPrice);
-
-    }
-
+    shoeWall.querySelectorAll(".shoe-place").forEach(registerProductClick);
 }
 
 
 /* ============================================
-   DELIVERY EVENTS
+   BACKEND PRODUCTS
+   MERGE ONLY — NEVER CLEAR HTML PRODUCTS
 ============================================ */
 
-if (wilayaSelect) {
+function createProductElement(product) {
+    const element = document.createElement("div");
+    element.className = "shoe-place";
 
-    wilayaSelect.addEventListener("change", updateDelivery);
+    element.dataset.id = product.id || "";
+    element.dataset.name = product.name || "";
+    element.dataset.brand = product.brand || "";
+    element.dataset.color = product.color || "";
+    element.dataset.price = String(product.price || 0);
+    element.dataset.sizes = (product.sizes || []).join(",");
 
+    const light = document.createElement("div");
+    light.className = "shoe-light";
+
+    const shelf = document.createElement("div");
+    shelf.className = "shelf";
+
+    const img = document.createElement("img");
+    img.className = "shoe-image";
+    img.alt = product.name || "Sneaker";
+    img.loading = "lazy";
+    img.src = product.image || "";
+
+    const name = document.createElement("div");
+    name.className = "shoe-name";
+    name.textContent = product.name || "";
+
+    element.append(light, shelf, img, name);
+
+    return element;
 }
 
-deliveryRadios.forEach(radio => {
+async function loadBackendProducts() {
+    try {
+        const response = await fetch(api("/products"), {
+            method: "GET",
+            cache: "no-store"
+        });
 
-    radio.addEventListener("change", updateDelivery);
+        if (!response.ok) {
+            throw new Error("Backend HTTP " + response.status);
+        }
 
-});
+        const data = await response.json();
+
+        if (!data || data.success !== true || !Array.isArray(data.products)) {
+            throw new Error("Backend products response is invalid");
+        }
+
+        if (data.products.length === 0) {
+            console.info("Backend has no products. HTML products remain visible.");
+            return;
+        }
+
+        const knownProducts = new Set(products.map(productKey));
+
+        data.products.forEach(rawProduct => {
+            const product = normalizeProduct(rawProduct);
+
+            if (!product.name || knownProducts.has(productKey(product))) {
+                return;
+            }
+
+            const element = createProductElement(product);
+
+            shoeWall.appendChild(element);
+
+            product.element = element;
+            product.imageElement = element.querySelector("img");
+
+            products.push(product);
+            knownProducts.add(productKey(product));
+
+            registerProductClick(element);
+        });
+
+        console.info("Backend products merged without deleting HTML products.");
+
+    } catch (error) {
+        console.warn("Backend products unavailable. HTML catalog remains active.", error);
+    }
+}
 
 
 /* ============================================
-   PRODUCT INFORMATION
+   PRODUCT PANEL
 ============================================ */
 
 function showProductInfo(product) {
-
     selectedSize = null;
 
-    brand.textContent = product.brand || "";
+    brandElement.textContent = product.brand || "";
+    productNameElement.textContent = product.name;
+    productPriceElement.textContent = formatPrice(product.price);
 
-    productName.textContent = product.name || "";
-
-    productPrice.textContent =
-        formatPrice(product.price);
-
-    sizesContainer.innerHTML = "";
+    sizesContainer.replaceChildren();
 
     (product.sizes || []).forEach(size => {
-
         const button = document.createElement("button");
 
+        button.type = "button";
         button.className = "size";
-
         button.textContent = size;
 
         button.addEventListener("click", () => {
-
             selectedSize = size;
 
-            document.querySelectorAll(".size").forEach(btn => {
-
-                btn.classList.remove("selected");
-
+            sizesContainer.querySelectorAll(".size").forEach(item => {
+                item.classList.remove("selected");
             });
 
             button.classList.add("selected");
 
             addButton.disabled = false;
-
-            addButton.textContent = "ADD TO CART";
-
             buyNowButton.disabled = false;
 
+            addButton.textContent = "ADD TO CART";
         });
 
         sizesContainer.appendChild(button);
-
     });
 
     addButton.disabled = true;
-
-    addButton.textContent = "Pick a size";
-
     buyNowButton.disabled = true;
 
+    addButton.textContent = "Pick a size";
 }
 
-
-/* ============================================
-   CAMERA
-============================================ */
-
-function moveCameraTo(product) {
-
-    if (!store || !cameraScene || !product.element) return;
-
-    const storeRect = store.getBoundingClientRect();
-
-    const sceneRect = cameraScene.getBoundingClientRect();
-
-    const shoeRect = product.element.getBoundingClientRect();
-
-    const shoeCenterX =
-        shoeRect.left + shoeRect.width / 2 - sceneRect.left;
-
-    const shoeCenterY =
-        shoeRect.top + shoeRect.height / 2 - sceneRect.top;
-
-    const panelWidth = productPanel.offsetWidth;
-
-    const targetX =
-        storeRect.left +
-        (store.clientWidth - panelWidth) / 2 -
-        sceneRect.left;
-
-    const targetY =
-        storeRect.top +
-        store.clientHeight * CAMERA_CENTER_Y -
-        sceneRect.top;
-
-    const moveX = targetX - shoeCenterX * CAMERA_ZOOM;
-
-    const moveY = targetY - shoeCenterY * CAMERA_ZOOM;
-
-    cameraScene.style.transform =
-        `translate3d(${moveX}px, ${moveY}px, 0) scale(${CAMERA_ZOOM})`;
-
-}
-
-function resetCamera() {
-
-    if (!cameraScene) return;
-
-    cameraScene.style.transform =
-        "translate3d(0, 0, 0) scale(1)";
-
-}
-
-
-/* ============================================
-   OPEN PRODUCT
-============================================ */
-
-function openZoom(product) {
+function openProduct(product) {
+    if (!product || !product.element) return;
 
     selectedProduct = product;
 
@@ -827,646 +461,472 @@ function openZoom(product) {
     product.element.classList.add("selected");
 
     store.classList.add("product-selected");
-
     store.classList.add("camera-active");
-
-    store.scrollTop = 0;
 
     productPanel.classList.add("open");
 
-    requestAnimationFrame(() => {
-
-        moveCameraTo(product);
-
-    });
-
+    requestAnimationFrame(() => moveCameraTo(product));
 }
 
-
-/* ============================================
-   CLOSE PRODUCT
-============================================ */
-
-function closeZoom() {
-
+function closeProduct() {
     if (!selectedProduct) return;
 
-    const shoe = selectedProduct.element;
-
-    resetCamera();
-
-    shoe.classList.remove("selected");
+    selectedProduct.element.classList.remove("selected");
 
     store.classList.remove("product-selected");
-
     store.classList.remove("camera-active");
+
+    cameraScene.style.transform = "translate3d(0,0,0) scale(1)";
 
     productPanel.classList.remove("open");
 
     selectedProduct = null;
-
     selectedSize = null;
+}
 
+function moveCameraTo(product) {
+    if (!product || !product.element) return;
+
+    const storeRect = store.getBoundingClientRect();
+    const shoeRect = product.element.getBoundingClientRect();
+
+    const shoeCenterX = shoeRect.left + shoeRect.width / 2;
+    const shoeCenterY = shoeRect.top + shoeRect.height / 2;
+
+    const panelWidth = productPanel.offsetWidth;
+
+    const targetX = storeRect.left +
+        (store.clientWidth - panelWidth) / 2;
+
+    const targetY = storeRect.top +
+        store.clientHeight * CAMERA_CENTER_Y;
+
+    const moveX = targetX - shoeCenterX * CAMERA_ZOOM;
+    const moveY = targetY - shoeCenterY * CAMERA_ZOOM;
+
+    cameraScene.style.transform =
+        `translate3d(${moveX}px, ${moveY}px, 0) scale(${CAMERA_ZOOM})`;
 }
 
 
 /* ============================================
-   SHOE CLICK
+   CART
 ============================================ */
 
-function setupProductClicks() {
+function addSelectedToCart() {
+    if (!selectedProduct || selectedSize === null) {
+        showMessage("Please choose a size first.");
+        return false;
+    }
 
-    const shoeElements = document.querySelectorAll(".shoe-place");
-
-    shoeElements.forEach(shoe => {
-
-        if (shoe.dataset.clickReady === "true") return;
-
-        shoe.dataset.clickReady = "true";
-
-        shoe.addEventListener("click", function(event) {
-
-            event.stopPropagation();
-
-            let product = products.find(
-                item => item.element === shoe
-            );
-
-            if (!product) {
-
-                const image = shoe.querySelector(
-                    ".shoe-image, .shoe-imagex"
-                );
-
-                const sizes = (shoe.dataset.sizes || "")
-                    .split(",")
-                    .map(size => size.trim())
-                    .filter(Boolean);
-
-                product = {
-
-                    id: shoe.dataset.id || null,
-
-                    name: shoe.dataset.name || "",
-
-                    brand: shoe.dataset.brand || "",
-
-                    color: shoe.dataset.color || "",
-
-                    price: Number(shoe.dataset.price || 0),
-
-                    sizes,
-
-                    image: image
-                        ? getImageUrl(
-                            image.getAttribute("src") || image.src
-                        )
-                        : "",
-
-                    element: shoe,
-
-                    imageElement: image
-
-                };
-
-            }
-
-            if (selectedProduct === product) {
-
-                closeZoom();
-
-                return;
-
-            }
-
-            if (selectedProduct) return;
-
-            openZoom(product);
-
-        });
-
+    cartItems.push({
+        product: selectedProduct,
+        size: selectedSize
     });
 
+    updateCart();
+
+    return true;
 }
-
-
-/* ============================================
-   RESIZE
-============================================ */
-
-window.addEventListener("resize", () => {
-
-    if (selectedProduct) {
-
-        requestAnimationFrame(() => {
-
-            if (selectedProduct) {
-
-                moveCameraTo(selectedProduct);
-
-            }
-
-        });
-
-    }
-
-});
-
-
-/* ============================================
-   OUTSIDE CLICK
-============================================ */
-
-document.addEventListener("click", event => {
-
-    if (!selectedProduct) return;
-
-    if (
-        productPanel.contains(event.target) ||
-        cart.contains(event.target) ||
-        event.target.closest("#cartButton")
-    ) {
-
-        return;
-
-    }
-
-    closeZoom();
-
-});
-
-
-/* ============================================
-   ESC
-============================================ */
-
-document.addEventListener("keydown", event => {
-
-    if (event.key !== "Escape") return;
-
-    if (checkoutPanel.classList.contains("open")) {
-
-        checkoutPanel.classList.remove("open");
-
-    } else if (cart.classList.contains("open")) {
-
-        cart.classList.remove("open");
-
-    } else {
-
-        closeZoom();
-
-    }
-
-});
-
-
-/* ============================================
-   ADD TO CART
-============================================ */
-
-addButton.addEventListener("click", () => {
-
-    if (!selectedProduct || selectedSize === null) return;
-
-    cartItems.push({
-
-        product: selectedProduct,
-
-        size: selectedSize
-
-    });
-
-    updateCart();
-
-    showMessage("Added to cart successfully ✓");
-
-});
-
-
-/* ============================================
-   BUY NOW
-============================================ */
-
-buyNowButton.addEventListener("click", () => {
-
-    if (!selectedProduct || selectedSize === null) return;
-
-    cartItems.push({
-
-        product: selectedProduct,
-
-        size: selectedSize
-
-    });
-
-    updateCart();
-
-    closeZoom();
-
-    openCheckout();
-
-});
-
-
-/* ============================================
-   UPDATE CART
-============================================ */
 
 function updateCart() {
-
-    document.getElementById("cartNumber").textContent =
-        cartItems.length;
-
-    cartProducts.innerHTML = "";
+    cartNumber.textContent = String(cartItems.length);
+    cartProducts.replaceChildren();
 
     if (cartItems.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "Your cart is empty.";
+        cartProducts.appendChild(empty);
 
-        cartProducts.innerHTML =
-            "<p>Your cart is empty.</p>";
-
-        document.getElementById("totalPrice").textContent =
-            "0 DA";
-
+        totalPriceElement.textContent = formatPrice(0);
         return;
-
     }
 
     cartItems.forEach((item, index) => {
-
-        const div = document.createElement("div");
-
-        div.className = "cart-item";
+        const row = document.createElement("div");
+        row.className = "cart-item";
 
         const img = document.createElement("img");
-
         img.src = item.product.image || "";
-
         img.alt = item.product.name;
 
         const info = document.createElement("div");
-
         info.className = "cart-info";
 
         const name = document.createElement("strong");
-
         name.textContent = item.product.name;
 
         const details = document.createElement("small");
-
         details.textContent =
             `Size ${item.size} · ${formatPrice(item.product.price)}`;
 
         info.append(name, details);
 
         const remove = document.createElement("button");
-
+        remove.type = "button";
         remove.className = "remove";
-
         remove.textContent = "×";
-
         remove.setAttribute("aria-label", "Remove product");
 
-        remove.addEventListener("click", event => {
-
-            event.stopPropagation();
-
+        remove.addEventListener("click", () => {
             cartItems.splice(index, 1);
-
             updateCart();
-
+            updateCheckoutSummary();
         });
 
-        div.append(img, info, remove);
-
-        cartProducts.appendChild(div);
-
+        row.append(img, info, remove);
+        cartProducts.appendChild(row);
     });
 
-    document.getElementById("totalPrice").textContent =
-        formatPrice(getCartTotal());
-
+    totalPriceElement.textContent = formatPrice(getCartTotal());
 }
 
+addButton.addEventListener("click", () => {
+    if (addSelectedToCart()) {
+        updateCart();
+        showMessage("Added to cart successfully ✓");
+    }
+});
 
-/* ============================================
-   CART BUTTON
-============================================ */
+buyNowButton.addEventListener("click", () => {
+    if (!addSelectedToCart()) return;
 
-document.getElementById("cartButton").addEventListener("click", event => {
+    updateCart();
+    closeProduct();
+    openCheckout();
+});
 
-    event.stopPropagation();
-
+$("cartButton").addEventListener("click", () => {
     cart.classList.add("open");
-
 });
 
-
-document.getElementById("closeCart").addEventListener("click", () => {
-
+$("closeCart").addEventListener("click", () => {
     cart.classList.remove("open");
-
 });
+
+$("checkout").addEventListener("click", openCheckout);
 
 
 /* ============================================
-   OPEN CHECKOUT
+   DELIVERY
 ============================================ */
 
-function openCheckout() {
+function getDeliveryType() {
+    const selected = document.querySelector(
+        'input[name="deliveryType"]:checked'
+    );
 
-    if (cartItems.length === 0) {
+    return selected ? selected.value : "";
+}
 
-        showMessage("Your cart is empty");
+function getDeliveryPrice() {
+    const wilaya = wilayaSelect.value;
+    const type = getDeliveryType();
 
+    if (!deliveryPrices[wilaya] || !type) return 0;
+
+    return deliveryPrices[wilaya][type] || 0;
+}
+
+function updateCommuneField() {
+    const wilaya = wilayaSelect.value;
+    const type = getDeliveryType();
+
+    communeGroup.replaceChildren();
+
+    if (!type) {
+        communeGroup.classList.remove("show");
         return;
-
     }
 
-    cart.classList.remove("open");
+    communeGroup.classList.add("show");
 
-    updateCheckoutSummary();
+    const label = document.createElement("label");
+    label.htmlFor = "commune";
+    label.textContent = "Commune";
 
-    checkoutPanel.classList.add("open");
+    const list = communes[wilaya] || [];
 
+    let field;
+
+    if (type === "bureau" && list.length > 0) {
+        field = document.createElement("select");
+
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = "Select your commune";
+        field.appendChild(first);
+
+        list.forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            field.appendChild(option);
+        });
+    } else {
+        field = document.createElement("input");
+        field.type = "text";
+        field.placeholder = "Enter your commune";
+        field.autocomplete = "address-level2";
+    }
+
+    field.id = "commune";
+    field.name = "commune";
+    field.required = true;
+
+    communeGroup.append(label, field);
 }
+
+function updateDelivery() {
+    const wilaya = wilayaSelect.value;
+    const bureauRadio = document.querySelector(
+        'input[name="deliveryType"][value="bureau"]'
+    );
+
+    const domicileRadio = document.querySelector(
+        'input[name="deliveryType"][value="domicile"]'
+    );
+
+    const hasBureau = Boolean(
+        deliveryPrices[wilaya] &&
+        deliveryPrices[wilaya].bureau !== undefined
+    );
+
+    if (bureauRadio) {
+        const bureauLabel = bureauRadio.closest("label");
+
+        if (bureauLabel) {
+            bureauLabel.style.display = hasBureau ? "" : "none";
+        }
+
+        if (!hasBureau && bureauRadio.checked) {
+            bureauRadio.checked = false;
+
+            if (domicileRadio) {
+                domicileRadio.checked = true;
+            }
+        }
+    }
+
+    updateCommuneField();
+
+    const delivery = getDeliveryPrice();
+
+    deliveryPriceElement.textContent = formatPrice(delivery);
+    checkoutTotal.textContent = formatPrice(getCartTotal() + delivery);
+}
+
+wilayaSelect.addEventListener("change", updateDelivery);
+
+document.querySelectorAll('input[name="deliveryType"]').forEach(radio => {
+    radio.addEventListener("change", updateDelivery);
+});
 
 
 /* ============================================
-   CHECKOUT SUMMARY
+   CHECKOUT
 ============================================ */
 
 function updateCheckoutSummary() {
-
-    checkoutProducts.innerHTML = "";
+    checkoutProducts.replaceChildren();
 
     cartItems.forEach(item => {
-
-        const div = document.createElement("div");
-
-        div.className = "checkout-product";
+        const row = document.createElement("div");
+        row.className = "checkout-product";
 
         const name = document.createElement("span");
-
-        name.textContent =
-            `${item.product.name} · Size ${item.size}`;
+        name.textContent = `${item.product.name} · Size ${item.size}`;
 
         const price = document.createElement("span");
+        price.textContent = formatPrice(item.product.price);
 
-        price.textContent =
-            formatPrice(item.product.price);
-
-        div.append(name, price);
-
-        checkoutProducts.appendChild(div);
-
+        row.append(name, price);
+        checkoutProducts.appendChild(row);
     });
 
     updateDelivery();
-
 }
 
+function openCheckout() {
+    if (cartItems.length === 0) {
+        showMessage("Your cart is empty.");
+        return;
+    }
 
-/* ============================================
-   CHECKOUT BUTTON
-============================================ */
+    cart.classList.remove("open");
+    updateCheckoutSummary();
+    checkoutPanel.classList.add("open");
+}
 
-document.getElementById("checkout").addEventListener("click", openCheckout);
-
-
-/* ============================================
-   CLOSE CHECKOUT
-============================================ */
-
-document.getElementById("closeCheckout").addEventListener("click", () => {
-
+$("closeCheckout").addEventListener("click", () => {
     checkoutPanel.classList.remove("open");
-
 });
 
 
 /* ============================================
-   SUBMIT ORDER
+   ORDER SUBMISSION
 ============================================ */
 
 checkoutForm.addEventListener("submit", async event => {
-
     event.preventDefault();
 
+    if (submittingOrder) return;
+
     if (cartItems.length === 0) {
-
-        showMessage("Your cart is empty");
-
+        showMessage("Your cart is empty.");
         return;
-
     }
 
-    const deliveryType = getDeliveryType();
+    if (!checkoutForm.reportValidity()) return;
 
-    if (!deliveryType) {
-
-        showMessage("Please select a delivery type");
-
-        return;
-
-    }
+    const firstName = $("firstName").value.trim();
+    const lastName = $("lastName").value.trim();
+    const phone = $("phone").value.trim();
 
     const wilaya = wilayaSelect.value;
+    const deliveryType = getDeliveryType();
 
-    if (!wilaya || !deliveryPrices[wilaya]) {
+    const communeElement = $("commune");
+    const commune = communeElement ? communeElement.value.trim() : "";
 
-        showMessage("Please select your wilaya");
-
+    if (!deliveryType) {
+        showMessage("Please select delivery type.");
         return;
+    }
 
+    if (!deliveryPrices[wilaya]) {
+        showMessage("Please select a valid wilaya.");
+        return;
+    }
+
+    if (!commune) {
+        showMessage("Please enter your commune.");
+        return;
     }
 
     const deliveryPrice = getDeliveryPrice();
 
-    const communeElement = document.getElementById("commune");
-
-    const commune = communeElement
-        ? communeElement.value.trim()
-        : "";
-
-    if (!commune) {
-
-        showMessage("Please enter or select your commune");
-
-        return;
-
-    }
-
-    const firstName = document.getElementById("firstName").value.trim();
-
-    const lastName = document.getElementById("lastName").value.trim();
-
-    const phone = document.getElementById("phone").value.trim();
-
-    if (!firstName || !lastName || !phone) {
-
-        showMessage("Please complete all required fields");
-
-        return;
-
-    }
-
     const order = {
-
         firstName,
-
         lastName,
-
         phone,
-
         wilaya,
-
         commune,
-
         deliveryType,
-
         deliveryPrice,
-
         products: cartItems.map(item => ({
-
             name: item.product.name,
-
             brand: item.product.brand,
-
-            size: item.size,
-
+            size: String(item.size),
             price: Number(item.product.price),
-
             quantity: 1
-
         })),
-
         total: getCartTotal() + deliveryPrice
-
     };
 
     const submitButton = checkoutForm.querySelector('[type="submit"]');
 
-    if (submitButton) {
-
-        submitButton.disabled = true;
-
-        submitButton.textContent = "Sending...";
-
-    }
+    submittingOrder = true;
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
 
     try {
+        const response = await fetch(api("/order"), {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(order)
+        });
 
-        const response = await fetch(
-            getApiUrl("/order"),
-            {
-                method: "POST",
+        const result = await response.json().catch(() => ({}));
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify(order)
-            }
-        );
-
-        let result = {};
-
-        try {
-
-            result = await response.json();
-
-        } catch {
-
-            throw new Error("Invalid server response");
-
-        }
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message || "Order failed"
-            );
-
+        if (!response.ok || result.success !== true) {
+            throw new Error(result.message || "Order could not be sent.");
         }
 
         showMessage("Order sent successfully ✓");
 
-        console.log("ORDER SENT:", order);
-
         cartItems = [];
-
         updateCart();
 
-        checkoutPanel.classList.remove("open");
-
         checkoutForm.reset();
+        checkoutPanel.classList.remove("open");
 
         updateDelivery();
 
     } catch (error) {
-
-        console.error("ORDER ERROR:", error);
-
-        showMessage(
-            "Error sending order. Please try again."
-        );
+        console.error("Order error:", error);
+        showMessage(error.message || "Error sending order. Please try again.");
 
     } finally {
-
-        if (submitButton) {
-
-            submitButton.disabled = false;
-
-            submitButton.textContent = "Confirm Order";
-
-        }
-
+        submittingOrder = false;
+        submitButton.disabled = false;
+        submitButton.textContent = "CONFIRMER LA COMMANDE →";
     }
-
 });
 
 
 /* ============================================
-   MESSAGE
+   CLOSE PRODUCT / ESCAPE
 ============================================ */
 
-function showMessage(text) {
+document.addEventListener("click", event => {
+    if (!selectedProduct) return;
 
-    message.textContent = text;
+    if (
+        productPanel.contains(event.target) ||
+        cart.contains(event.target) ||
+        event.target.closest("#cartButton") ||
+        event.target.closest(".shoe-place")
+    ) {
+        return;
+    }
 
-    message.classList.add("show");
+    closeProduct();
+});
 
-    clearTimeout(messageTimer);
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
 
-    messageTimer = setTimeout(() => {
+    if (checkoutPanel.classList.contains("open")) {
+        checkoutPanel.classList.remove("open");
+    } else if (cart.classList.contains("open")) {
+        cart.classList.remove("open");
+    } else {
+        closeProduct();
+    }
+});
 
-        message.classList.remove("show");
-
-    }, 2500);
-
-}
+window.addEventListener("resize", () => {
+    if (selectedProduct) {
+        requestAnimationFrame(() => {
+            if (selectedProduct) moveCameraTo(selectedProduct);
+        });
+    }
+});
 
 
 /* ============================================
-   START APPLICATION
+   START
 ============================================ */
 
 function startApp() {
+    // Read products from HTML first.
+    products = readHTMLProducts();
 
-    // 1. Read HTML products immediately.
-    loadProductsFromHTML();
+    // Attach click events immediately.
+    registerAllProductClicks();
 
-    // 2. Initialize cart immediately.
+    // Initialize cart and delivery.
     updateCart();
-
-    // 3. Initialize delivery.
     updateDelivery();
 
-    // 4. Ask backend in the background.
-    //    Empty or failed response cannot erase HTML products.
-    loadProductsFromServer();
+    // Backend runs in the background.
+    // It can add products, but cannot delete HTML products.
+    loadBackendProducts();
 
+    console.info("SOLE started. HTML products:", products.length);
 }
 
 startApp();

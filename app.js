@@ -7,7 +7,7 @@
    API CONFIGURATION
 ============================================ */
 
-const API_URL = "https://produit-backend-e5gs.onrender.com";
+const API_URL = "https://sole-backend.onrender.com";
 
 
 /* ============================================

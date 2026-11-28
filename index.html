@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLE — Sneaker Store</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="site">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="logo">SOLE</div>
+
+        <div class="breadcrumb">
+            Sneakers · Collection
+        </div>
+
+        <div class="header-right">
+
+            <button id="cartButton">
+                 🧺 <span id="cartNumber">0</span>
+            </button>
+            <a href="https://wa.me/213541991578" tabindex="blank">
+            <button id="languageButton">whatssap</button>
+            </a>
+        </div>
+
+    </header>
+
+
+    <!-- STORE -->
+
+    <main class="store">
+
+        <div class="camera-scene" id="cameraScene">
+
+            <div class="light light-one"></div>
+            <div class="light light-two"></div>
+
+
+            <!-- INTRO -->
+
+            <section class="intro">
+
+                <div class="small-title">
+                    SEL3A CABAT 
+                </div>
+
+                <h1>
+                    ICEE67<br>
+                    <span>que l'originale</span>
+                </h1>
+
+            </section>
+
+
+            <!-- SHOES -->
+
+            <section id="shoeWall" class="shoe-wall">
+
+
+                <!-- SHOE 1 -->
+
+                <div class="shoe-place"
+                    data-name="air force"
+                    data-brand="Nike"
+                    data-price="10500"
+                    data-sizes="40.5">
+
+                    <div class="shoe-light"></div>
+
+                    <div class="shelf"></div>
+
+                    <img class="shoe-image"
+                        src="airrforce.png"
+                        alt="air force">
+
+                    <div class="shoe-name">
+                        air force
+                    </div>
+
+                </div>
+
+                <!-- SHOE 2 -->
+
+                <div class="shoe-place"
+                    data-name="Balenciaga Triple S"
+                    data-brand="Balenciaga"
+                    data-price="12500"
+                    data-sizes="38">
+
+                    <div class="shoe-light"></div>
+
+                    <div class="shelf"></div>
+
+                    <img class="shoe-imagex"
+                        src="BalenciagaTripleS.png"
+                        alt="Balenciaga Triple S">
+
+                    <div class="shoe-name">
+                        Balenciaga Triple S
+                    </div>
+
+                </div>
+                
+            </section>
+
+        </div>
+
+        <div class="bottom-light"></div>
+
+    </main>
+
+
+    <!-- PRODUCT INFORMATION -->
+
+    <aside id="productPanel" class="product-panel">
+
+        <div class="information">
+
+            <div id="brand" class="brand">
+                Nike
+            </div>
+
+            <h2 id="productName">
+                air force
+            </h2>
+
+            <div id="productPrice" class="price">
+                10500 DA
+            </div>
+
+            <div class="size-title">
+
+                <span>Pointure, EU</span>
+
+                <span>choisissez une pointure</span>
+
+            </div>
+
+            <div id="sizes" class="sizes"></div>
+
+            <button id="addButton"
+                class="add-button"
+                disabled>
+
+                choisissez une pointure
+
+            </button>
+
+            <button id="buyNowButton"
+                class="buy-now-button"
+                disabled>
+
+                COMMANDER MAINTENANT →
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CART -->
+
+    <div id="cart" class="cart">
+
+        <div class="cart-header">
+
+            <h3>Your order</h3>
+
+            <button id="closeCart">
+                ×
+            </button>
+
+        </div>
+
+        <div id="cartProducts" class="cart-products">
+
+            <p>Your cart is empty.</p>
+
+        </div>
+
+        <div class="cart-bottom">
+
+            <div class="total">
+
+                <span>Total</span>
+
+                <strong id="totalPrice">
+                    0 DA
+                </strong>
+
+            </div>
+
+            <button id="checkout">
+                COMMANDER
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- CHECKOUT -->
+
+    <div id="checkoutPanel" class="checkout-panel">
+
+        <div class="checkout-box">
+
+            <div class="checkout-header">
+
+                <div>
+
+                    <div class="small-title">
+                        SOLE — CHECKOUT
+                    </div>
+
+                    <h2>
+                        Finalisez votre commande
+                    </h2>
+
+                </div>
+
+                <button id="closeCheckout">
+                    ×
+                </button>
+
+            </div>
+
+
+            <!-- CUSTOMER FORM -->
+
+            <form id="checkoutForm">
+
+                <label for="firstName">
+                    Nom
+                </label>
+
+                <input
+                    type="text"
+                    id="firstName"
+                    placeholder="ton nom"
+                    required>
+
+
+                <label for="lastName">
+                    Prenom
+                </label>
+
+                <input
+                    type="text"
+                    id="lastName"
+                    placeholder="ton prenom"
+                    required>
+
+
+                <label for="phone">
+                    Num de tel
+                </label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="05 XX XX XX XX"
+                    pattern="[0-9+ ]{9,15}"
+                    required>
+
+
+                <!-- WILAYA -->
+
+                <label for="wilaya">
+                    Wilaya
+                </label>
+
+                <select id="wilaya" required>
+
+                    <option value="">
+                        wilaya
+                    </option>
+
+                    <option>Adrar</option>
+                    <option>Chlef</option>
+                    <option>Laghouat</option>
+                    <option>Oum El Bouaghi</option>
+                    <option>Batna</option>
+                    <option>Bejaia</option>
+                    <option>Biskra</option>
+                    <option>Bechar</option>
+                    <option>Blida</option>
+                    <option>Bouira</option>
+                    <option>Tamanrasset</option>
+                    <option>Tebessa</option>
+                    <option>Tlemcen</option>
+                    <option>Tiaret</option>
+                    <option>Tizi Ouzou</option>
+                    <option>Alger</option>
+                    <option>Djelfa</option>
+                    <option>Jijel</option>
+                    <option>Setif</option>
+                    <option>Saida</option>
+                    <option>Skikda</option>
+                    <option>Sidi Bel Abbes</option>
+                    <option>Annaba</option>
+                    <option>Guelma</option>
+                    <option>Constantine</option>
+                    <option>Medea</option>
+                    <option>Mostaganem</option>
+                    <option>M'Sila</option>
+                    <option>Mascara</option>
+                    <option>Ouargla</option>
+                    <option>Oran</option>
+                    <option>El Bayadh</option>
+                    <option>Bordj Bou Arreridj</option>
+                    <option>Boumerdes</option>
+                    <option>El Tarf</option>
+                    <option>Tissemsilt</option>
+                    <option>El Oued</option>
+                    <option>Khenchela</option>
+                    <option>Souk Ahras</option>
+                    <option>Tipaza</option>
+                    <option>Mila</option>
+                    <option>Ain Defla</option>
+                    <option>Naama</option>
+                    <option>Ain Temouchent</option>
+                    <option>Ghardaia</option>
+                    <option>Relizane</option>
+                    <option>Timimoun</option>
+                    <option>Ouled Djellal</option>
+                    <option>Beni Abbes</option>
+                    <option>In Salah</option>
+                    <option>In Guezzam</option>
+                    <option>Touggourt</option>
+                    <option>El Meghaier</option>
+                    <option>El Meniaa</option>
+
+                </select>
+
+
+                <!-- DELIVERY TYPE -->
+
+                <label>
+                    Zr express Livraison
+                </label>
+
+                <div class="delivery-options">
+
+                    <label class="delivery-option">
+
+                        <input
+                            type="radio"
+                            name="deliveryType"
+                            value="domicile"
+                            required>
+
+                        Domicile
+
+                    </label>
+
+
+                    <label class="delivery-option">
+
+                        <input
+                            type="radio"
+                            name="deliveryType"
+                            value="bureau">
+
+                        Bureau
+
+                    </label>
+
+                </div>
+
+
+                <!-- COMMUNE -->
+
+                <div id="communeGroup"
+                    class="commune-group">
+
+                    <label for="commune">
+                        Commune
+                    </label>
+
+                    <select id="commune">
+
+                        <option value="">
+                            Select your commune
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- ORDER SUMMARY -->
+
+                <div class="checkout-summary">
+
+                    <div class="summary-title">
+                        TA COMMANDE
+                    </div>
+
+                    <div id="checkoutProducts"></div>
+
+
+                    <!-- DELIVERY PRICE -->
+
+                    <div class="checkout-product">
+
+                        <span>
+                            Zr express Livraison
+                        </span>
+
+                        <span id="deliveryPrice">
+                            0 DA
+                        </span>
+
+                    </div>
+
+
+                    <!-- TOTAL -->
+
+                    <div class="summary-total">
+
+                        <span>
+                            Totale 
+                        </span>
+
+                        <strong id="checkoutTotal">
+                            0 DA
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CONFIRM -->
+
+                <button type="submit"
+                    class="confirm-order">
+
+                    CONFIRMER LA COMMANDE →
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- MESSAGE -->
+
+    <div id="message"
+        class="message">
+    </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+</body>
+
+</html>

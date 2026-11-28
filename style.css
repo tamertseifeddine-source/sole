@@ -1,0 +1,1192 @@
+/* ============================================
+   RESET
+============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #201d1c;
+    color: white;
+    overflow: hidden;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+}
+
+.site {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(circle at 50% 45%,
+        rgba(255,210,170,.09), transparent 35%),
+        linear-gradient(180deg,
+        #2b2827 0%, #211f1e 55%, #141313 100%);
+}
+
+
+/* ============================================
+   HEADER
+============================================ */
+
+.header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 72px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 38px;
+
+    z-index: 50;
+
+    background: rgba(15,14,14,.25);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+
+    backdrop-filter: blur(12px);
+}
+
+.logo {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 6px;
+}
+
+.breadcrumb {
+    margin-left: 30px;
+    color: #8f8a87;
+    font-size: 11px;
+}
+
+.header-right {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+}
+
+.header-right button {
+    min-width: 54px;
+    height: 40px;
+    padding: 0 15px;
+
+    border-radius: 25px;
+    border: 1px solid rgba(255,255,255,.08);
+
+    color: #aaa5a2;
+    background: rgba(0,0,0,.12);
+}
+
+
+/* ============================================
+   STORE
+============================================ */
+
+.store {
+    width: 100%;
+    height: 100%;
+    position: relative;
+
+    overflow-y: auto;
+
+    padding-top: 105px;
+    padding-bottom: 150px;
+
+    scrollbar-width: none;
+}
+
+.store::-webkit-scrollbar {
+    display: none;
+}
+
+.store.camera-active {
+    overflow: hidden;
+}
+
+
+/* ============================================
+   CAMERA SCENE
+============================================ */
+
+.camera-scene {
+    width: 100%;
+    position: relative;
+
+    transform-origin: 0 0;
+
+    transform: translate3d(0,0,0) scale(1);
+
+    transition:
+        transform 1.2s cubic-bezier(.16,1,.3,1);
+
+    will-change: auto;
+}
+
+
+/* ============================================
+   LIGHTS
+============================================ */
+
+.light {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+}
+
+.light-one {
+    width: 500px;
+    height: 500px;
+    top: 80px;
+    right: -150px;
+    background: rgba(255,180,120,.08);
+}
+
+.light-two {
+    width: 400px;
+    height: 400px;
+    bottom: 100px;
+    left: -180px;
+    background: rgba(255,255,255,.035);
+}
+
+
+/* ============================================
+   INTRO
+============================================ */
+
+.intro {
+    position: relative;
+    z-index: 5;
+
+    width: 90%;
+    max-width: 1200px;
+
+    margin: 20px auto 0;
+}
+
+.small-title {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #aaa4a0;
+    margin-bottom: 18px;
+}
+
+.intro h1 {
+    font-size: clamp(35px, 5vw, 65px);
+    line-height: .95;
+    font-weight: 400;
+    letter-spacing: -3px;
+}
+
+.intro h1 span {
+    color: #696562;
+}
+
+
+/* ============================================
+   SHOE WALL
+============================================ */
+
+.shoe-wall {
+    width: 92%;
+    max-width: 1250px;
+
+    margin: 55px auto 0;
+
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+
+    column-gap: 28px;
+    row-gap: 100px;
+
+    position: relative;
+    z-index: 5;
+}
+
+.shoe-place {
+    height: 190px;
+    position: relative;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    cursor: pointer;
+    transition: opacity .4s ease;
+}
+
+
+/* ============================================
+   SHELF
+============================================ */
+
+.shelf {
+    position: absolute;
+
+    left: 2%;
+    right: 2%;
+    bottom: 16px;
+
+    height: 8px;
+    border-radius: 4px;
+
+    background:
+        linear-gradient(to bottom,
+        #e7e4e1, #a09c99 50%, #555250);
+
+    box-shadow:
+        0 4px 8px rgba(0,0,0,.5),
+        0 0 18px rgba(255,255,255,.12);
+
+    z-index: 2;
+}
+
+
+/* ============================================
+   SHOE IMAGES
+============================================ */
+
+.shoe-image {
+    width: 100%;
+    height: 160px;
+
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+
+    z-index: 3;
+
+    object-fit: contain;
+    object-position: center center;
+
+    padding: 5px;
+
+    background: transparent;
+
+    transform: none;
+
+    filter: drop-shadow(0 14px 12px rgba(0,0,0,.55));
+
+    transition: filter .45s ease;
+}
+
+.shoe-imagex {
+    width: 80%;
+    height: 200px;
+
+    position: absolute;
+    left: 5px;
+    bottom: -15px;
+
+    z-index: 3;
+
+    object-fit: contain;
+    object-position: center center;
+
+    padding: 5px;
+
+    background: transparent;
+
+    transform: none;
+
+    filter: drop-shadow(0 14px 12px rgba(0,0,0,.55));
+
+    transition: filter .45s ease;
+}
+
+
+/* ============================================
+   SHOE LIGHT
+============================================ */
+
+.shoe-light {
+    position: absolute;
+
+    width: 65%;
+    height: 18px;
+
+    bottom: 24px;
+    left: 17%;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.22);
+
+    filter: blur(13px);
+
+    z-index: 1;
+}
+
+.shoe-name {
+    position: absolute;
+    bottom: -18px;
+
+    width: 100%;
+
+    text-align: center;
+
+    font-size: 9px;
+    color: #77716e;
+
+    z-index: 5;
+}
+
+
+/* ============================================
+   HOVER
+============================================ */
+
+.shoe-place:hover {
+    transform: none;
+}
+
+.shoe-place:hover .shoe-image,
+.shoe-place:hover .shoe-imagex {
+    filter: drop-shadow(0 22px 20px rgba(0,0,0,.7));
+}
+
+
+/* ============================================
+   SELECTED PRODUCT
+============================================ */
+
+.store.product-selected .shoe-place:not(.selected) {
+    opacity: .65;
+    filter: brightness(.7);
+}
+
+.shoe-place.selected {
+    z-index: 20;
+    transform: none;
+}
+
+.shoe-place.selected .shoe-image,
+.shoe-place.selected .shoe-imagex {
+    filter:
+        drop-shadow(0 0 25px rgba(255,220,180,.5))
+        drop-shadow(0 25px 25px rgba(0,0,0,.8));
+}
+
+
+/* ============================================
+   BOTTOM LIGHT
+============================================ */
+
+.bottom-light {
+    position: fixed;
+
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+    height: 150px;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(to bottom,
+        transparent, rgba(0,0,0,.55));
+}
+
+
+/* ============================================
+   PRODUCT PANEL
+============================================ */
+
+.product-panel {
+    position: fixed;
+
+    top: 50%;
+    right: 45px;
+
+    width: 300px;
+    height: auto;
+
+    background: transparent;
+    border: none;
+
+    z-index: 120;
+
+    transform: translate(120%, -50%);
+
+    transition:
+        transform .65s cubic-bezier(.2,.8,.2,1);
+
+    overflow: visible;
+
+    backdrop-filter: none;
+
+    pointer-events: none;
+}
+
+.product-panel.open {
+    transform: translate(0, -50%);
+    pointer-events: auto;
+}
+
+.information {
+    padding: 20px 0;
+}
+
+.brand {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #aaa09a;
+    margin-bottom: 12px;
+}
+
+.information h2 {
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -1px;
+}
+
+.price {
+    font-size: 23px;
+    font-weight: 600;
+    margin-top: 15px;
+    color: #e5c7a7;
+}
+
+
+/* ============================================
+   SIZE
+============================================ */
+
+.size-title {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 35px;
+
+    font-size: 11px;
+    color: #aaa5a2;
+}
+
+.size-title span:last-child {
+    color: #66615e;
+}
+
+.sizes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 8px;
+
+    margin-top: 15px;
+}
+
+.size {
+    height: 43px;
+
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 5px;
+
+    color: #aaa;
+
+    background: rgba(255,255,255,.025);
+}
+
+.size.selected {
+    background: white;
+    color: #151414;
+    border-color: white;
+}
+
+
+/* ============================================
+   ADD TO CART
+============================================ */
+
+.add-button {
+    width: 100%;
+    height: 52px;
+
+    margin-top: 22px;
+
+    border-radius: 3px;
+
+    background: #eeeae7;
+    color: #171616;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+
+    transition: .2s;
+}
+
+.add-button:disabled {
+    opacity: .3;
+    cursor: not-allowed;
+}
+
+.add-button:not(:disabled):hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+
+/* ============================================
+   BUY NOW
+============================================ */
+
+.buy-now-button {
+    width: 100%;
+    height: 50px;
+
+    margin-top: 10px;
+
+    border-radius: 3px;
+
+    border: 1px solid rgba(229,199,167,.6);
+
+    color: #e5c7a7;
+    background: rgba(229,199,167,.06);
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+
+    transition: .3s;
+}
+
+.buy-now-button:hover:not(:disabled) {
+    background: rgba(229,199,167,.15);
+    border-color: #e5c7a7;
+    transform: translateY(-2px);
+}
+
+.buy-now-button:disabled {
+    opacity: .3;
+    cursor: not-allowed;
+}
+
+
+/* ============================================
+   CART BUTTON
+============================================ */
+
+#cartButton {
+    position: fixed;
+    top: 90px;
+    right: 30px;
+
+    z-index: 150;
+
+    min-width: 65px;
+    height: 55px;
+
+    border-radius: 30px;
+
+    background: rgba(230,220,210,.12);
+
+    border: 1px solid rgba(255,255,255,.25);
+
+    color: white;
+    font-size: 20px;
+
+    backdrop-filter: blur(12px);
+
+    box-shadow: 0 5px 25px rgba(0,0,0,.3);
+
+    transition: .3s;
+}
+
+#cartButton:hover {
+    background: rgba(255,255,255,.2);
+    transform: scale(1.08);
+}
+
+#cartNumber {
+    font-size: 13px;
+    font-weight: bold;
+    margin-left: 5px;
+}
+
+
+/* ============================================
+   CART
+============================================ */
+
+.cart {
+    position: fixed;
+
+    right: 20px;
+    bottom: 20px;
+
+    width: 370px;
+
+    background: #151414;
+
+    border: 1px solid rgba(255,255,255,.1);
+
+    border-radius: 18px;
+
+    padding: 20px;
+
+    z-index: 200;
+
+    transform: translateY(130%);
+
+    transition: transform .4s ease;
+}
+
+.cart.open {
+    transform: translateY(0);
+}
+
+.cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cart-header h3 {
+    font-size: 18px;
+}
+
+.cart-header button {
+    font-size: 25px;
+    color: #999;
+}
+
+.cart-products {
+    max-height: 250px;
+    overflow-y: auto;
+
+    margin: 20px 0;
+}
+
+.cart-products > p {
+    color: #777;
+    text-align: center;
+    font-size: 12px;
+    padding: 30px 0;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.cart-item img {
+    width: 70px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.cart-info {
+    flex: 1;
+}
+
+.cart-info strong {
+    display: block;
+    font-size: 11px;
+}
+
+.cart-info small {
+    color: #777;
+    font-size: 9px;
+}
+
+.remove {
+    font-size: 20px;
+    color: #777;
+}
+
+.cart-bottom {
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding-top: 15px;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+
+    font-size: 12px;
+
+    margin-bottom: 13px;
+}
+
+#checkout {
+    width: 100%;
+    height: 45px;
+
+    border-radius: 25px;
+
+    background: #eee;
+    color: #171717;
+}
+
+
+/* ============================================
+   CHECKOUT BACKGROUND
+============================================ */
+
+.checkout-panel {
+    position: fixed;
+    inset: 0;
+
+    z-index: 500;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0,0,0,.65);
+
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: .35s;
+}
+
+.checkout-panel.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+/* ============================================
+   CHECKOUT BOX
+============================================ */
+
+.checkout-box {
+    width: 100%;
+    max-width: 440px;
+
+    max-height: 90vh;
+    overflow-y: auto;
+
+    padding: 30px;
+
+    background: #201d1c;
+
+    border: 1px solid rgba(255,255,255,.12);
+
+    border-radius: 16px;
+
+    box-shadow: 0 20px 70px rgba(0,0,0,.5);
+}
+
+.checkout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 25px;
+}
+
+.checkout-header h2 {
+    font-size: 23px;
+    font-weight: 400;
+}
+
+#closeCheckout {
+    font-size: 30px;
+    color: #aaa;
+}
+
+
+/* ============================================
+   ORDER SUMMARY
+============================================ */
+
+.checkout-summary {
+    padding: 15px;
+
+    margin-bottom: 20px;
+
+    background: rgba(255,255,255,.035);
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    border-radius: 8px;
+}
+
+.summary-title {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #aaa09a;
+
+    margin-bottom: 12px;
+}
+
+.checkout-product {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 8px 0;
+
+    font-size: 11px;
+
+    border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.checkout-product span:last-child {
+    color: #e5c7a7;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+
+    padding-top: 12px;
+
+    font-size: 12px;
+}
+
+.summary-total strong {
+    color: #e5c7a7;
+}
+
+
+/* ============================================
+   CHECKOUT FORM
+============================================ */
+
+#checkoutForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#checkoutForm label {
+    color: #c2b6ac;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+#checkoutForm input,
+#checkoutForm select {
+    width: 100%;
+    height: 46px;
+
+    padding: 0 13px;
+
+    color: white;
+    background: #302c29;
+
+    border: 1px solid rgba(255,255,255,.12);
+
+    border-radius: 5px;
+
+    outline: none;
+
+    font-family: inherit;
+    font-size: 12px;
+}
+
+#checkoutForm input:focus,
+#checkoutForm select:focus {
+    border-color: #e5c7a7;
+}
+
+#checkoutForm select option {
+    background: #302c29;
+    color: white;
+}
+
+.confirm-order {
+    height: 52px;
+
+    margin-top: 18px;
+
+    background: #e5c7a7;
+    color: #201d1c;
+
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+
+    border-radius: 5px;
+}
+
+
+/* ============================================
+   MESSAGE
+============================================ */
+
+.message {
+    position: fixed;
+
+    left: 50%;
+    bottom: 30px;
+
+    transform: translate(-50%,30px);
+
+    background: #eee;
+    color: #171717;
+
+    padding: 12px 20px;
+
+    border-radius: 30px;
+
+    font-size: 11px;
+
+    opacity: 0;
+
+    transition: .3s;
+
+    z-index: 600;
+
+    pointer-events: none;
+}
+
+.message.show {
+    opacity: 1;
+    transform: translate(-50%,0);
+}
+
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media(max-width: 900px) {
+
+    .shoe-wall {
+        grid-template-columns: repeat(3,1fr);
+        width: 95%;
+
+        column-gap: 10px;
+        row-gap: 80px;
+    }
+
+    .shoe-place {
+        height: 160px;
+    }
+
+    .shoe-image,
+    .shoe-imagex {
+        height: 135px;
+    }
+
+}
+
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media(max-width: 600px) {
+
+    .header {
+        height: 60px;
+        padding: 0 15px;
+    }
+
+    .breadcrumb {
+        display: none;
+    }
+
+    .logo {
+        font-size: 13px;
+    }
+
+    #cartButton {
+        top: 75px;
+        right: 15px;
+
+        min-width: 58px;
+        height: 48px;
+    }
+
+    .intro {
+        margin-top: 10px;
+    }
+
+    .intro h1 {
+        font-size: 34px;
+    }
+
+    .shoe-wall {
+        grid-template-columns: repeat(2,1fr);
+
+        row-gap: 65px;
+
+        margin-top: 35px;
+    }
+
+    .shoe-place {
+        height: 145px;
+    }
+
+    .shoe-image,
+    .shoe-imagex {
+        height: 120px;
+    }
+
+    .product-panel {
+        right: 12px;
+        width: 43%;
+    }
+
+    .information {
+        padding: 10px 0;
+    }
+
+    .information h2 {
+        font-size: 21px;
+    }
+
+    .price {
+        font-size: 18px;
+    }
+
+    .size-title {
+        margin-top: 22px;
+        font-size: 9px;
+    }
+
+    .sizes {
+        grid-template-columns: repeat(2,1fr);
+        gap: 6px;
+    }
+
+    .size {
+        height: 36px;
+        font-size: 11px;
+    }
+
+    .add-button {
+        height: 44px;
+        font-size: 10px;
+    }
+
+    .buy-now-button {
+        height: 44px;
+        font-size: 9px;
+    }
+
+    .cart {
+        width: calc(100% - 30px);
+
+        right: 15px;
+        bottom: 15px;
+    }
+
+    .checkout-box {
+        padding: 22px;
+    }
+
+    .checkout-header h2 {
+        font-size: 20px;
+    }
+
+}
+.product-panel.open {
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+}
+/* ============================================
+   DELIVERY
+============================================ */
+
+.delivery-options {
+    display: flex;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.delivery-option {
+    flex: 1;
+
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    color: #aaa;
+
+    background: #302c29;
+
+    border: 1px solid rgba(255,255,255,.12);
+
+    border-radius: 5px;
+
+    font-size: 11px;
+
+    cursor: pointer;
+}
+
+.delivery-option:has(input:checked) {
+    color: #201d1c;
+    background: #e5c7a7;
+    border-color: #e5c7a7;
+}
+
+.delivery-option input {
+    width: auto !important;
+    height: auto !important;
+    accent-color: #201d1c;
+}
+
+.commune-group {
+    display: none;
+}
+
+.commune-group.show {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.delivery-price-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-top: 12px;
+
+    padding: 12px 13px;
+
+    background: rgba(255,255,255,.035);
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    border-radius: 5px;
+
+    font-size: 11px;
+
+    color: #aaa;
+}
+
+.delivery-price-box strong {
+    color: #e5c7a7;
+}

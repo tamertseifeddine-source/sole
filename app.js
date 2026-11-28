@@ -1,5 +1,6 @@
 /* ============================================
    SOLE — PRODUCTION APP.JS
+   FRONTEND FIRST — BACKEND SECOND
 ============================================ */
 
 
@@ -7,7 +8,7 @@
    API CONFIGURATION
 ============================================ */
 
-const API_URL = "https://sole-backend.onrender.com";
+const API_URL = "https://produit-backend-e5gs.onrender.com";
 
 
 /* ============================================
@@ -22,16 +23,16 @@ function getImageUrl(image) {
 
     if (!image) return "";
 
-    if (image.startsWith("/uploads/")) {
-        return getApiUrl(image);
-    }
-
     if (
         image.startsWith("https://") ||
         image.startsWith("http://") ||
         image.startsWith("data:")
     ) {
         return image;
+    }
+
+    if (image.startsWith("/uploads/")) {
+        return getApiUrl(image);
     }
 
     return image;
@@ -46,7 +47,73 @@ let products = [];
 
 
 /* ============================================
+   LOAD PRODUCTS FROM HTML
+   HTML IS THE PRIMARY SOURCE
+============================================ */
+
+function loadProductsFromHTML() {
+
+    const shoeWall = document.getElementById("shoeWall");
+
+    if (!shoeWall) return;
+
+    const shoeElements = shoeWall.querySelectorAll(".shoe-place");
+
+    products = Array.from(shoeElements).map(shoe => {
+
+        const image = shoe.querySelector(
+            ".shoe-image, .shoe-imagex"
+        );
+
+        const sizes = (shoe.dataset.sizes || "")
+            .split(",")
+            .map(size => size.trim())
+            .filter(Boolean);
+
+        const product = {
+
+            id: shoe.dataset.id || null,
+
+            name: shoe.dataset.name || "",
+
+            brand: shoe.dataset.brand || "",
+
+            color: shoe.dataset.color || "",
+
+            price: Number(shoe.dataset.price) || 0,
+
+            sizes,
+
+            image: image
+                ? getImageUrl(
+                    image.getAttribute("src") || image.src
+                )
+                : "",
+
+            element: shoe,
+
+            imageElement: image
+
+        };
+
+        if (image) {
+            image.src = product.image;
+        }
+
+        return product;
+
+    });
+
+    setupProductClicks();
+
+    console.log("HTML products loaded:", products);
+
+}
+
+
+/* ============================================
    LOAD PRODUCTS FROM SERVER
+   NEVER REMOVE HTML PRODUCTS IF SERVER IS EMPTY
 ============================================ */
 
 async function loadProductsFromServer() {
@@ -67,38 +134,66 @@ async function loadProductsFromServer() {
             throw new Error("Invalid products response");
         }
 
+        // Empty server response must NEVER delete HTML products.
+        if (data.products.length === 0) {
+
+            console.log(
+                "Backend returned an empty list. Keeping HTML products."
+            );
+
+            return;
+
+        }
+
         const shoeWall = document.getElementById("shoeWall");
 
         if (!shoeWall) return;
 
-        shoeWall.innerHTML = "";
+        // Build new elements before replacing anything.
+        const fragment = document.createDocumentFragment();
 
-        products = data.products.map((product) => {
+        const newProducts = data.products.map(product => {
 
             const shoe = document.createElement("div");
+
             shoe.className = "shoe-place";
 
+            shoe.dataset.id = product.id || "";
+
             shoe.dataset.name = product.name || "";
+
             shoe.dataset.brand = product.brand || "";
+
+            shoe.dataset.color = product.color || "";
+
             shoe.dataset.price = product.price || 0;
+
             shoe.dataset.sizes = Array.isArray(product.sizes)
                 ? product.sizes.join(",")
                 : "";
 
             const light = document.createElement("div");
+
             light.className = "shoe-light";
 
             const shelf = document.createElement("div");
+
             shelf.className = "shelf";
 
             const img = document.createElement("img");
+
             img.className = "shoe-image";
+
             img.alt = product.name || "Sneaker";
+
             img.loading = "lazy";
+
             img.src = getImageUrl(product.image);
 
             const name = document.createElement("div");
+
             name.className = "shoe-name";
+
             name.textContent = product.name || "";
 
             shoe.append(
@@ -108,14 +203,18 @@ async function loadProductsFromServer() {
                 name
             );
 
-            shoeWall.appendChild(shoe);
+            fragment.appendChild(shoe);
 
             return {
 
                 id: product.id,
+
                 name: product.name || "",
+
                 brand: product.brand || "",
+
                 color: product.color || "",
+
                 price: Number(product.price) || 0,
 
                 sizes: Array.isArray(product.sizes)
@@ -123,21 +222,43 @@ async function loadProductsFromServer() {
                     : [],
 
                 image: getImageUrl(product.image),
+
                 element: shoe,
+
                 imageElement: img
 
             };
 
         });
 
-        console.log("Products loaded:", products);
+        // Do not replace the currently displayed products
+        // while a product or cart interaction is active.
+        if (
+            selectedProduct ||
+            cartItems.length > 0
+        ) {
+
+            console.log(
+                "Backend products received. Keeping current display during interaction."
+            );
+
+            return;
+
+        }
+
+        // Replace HTML only when the server has real products.
+        shoeWall.replaceChildren(fragment);
+
+        products = newProducts;
 
         setupProductClicks();
+
+        console.log("Backend products loaded:", products);
 
     } catch (error) {
 
         console.warn(
-            "Backend products unavailable. Using HTML products.",
+            "Backend unavailable. Keeping HTML products.",
             error
         );
 
@@ -198,8 +319,11 @@ const deliveryRadios = document.querySelectorAll(
 ============================================ */
 
 let selectedProduct = null;
+
 let selectedSize = null;
+
 let cartItems = [];
+
 let messageTimer;
 
 
@@ -208,6 +332,7 @@ let messageTimer;
 ============================================ */
 
 const CAMERA_ZOOM = 1.55;
+
 const CAMERA_CENTER_Y = 0.52;
 
 
@@ -398,6 +523,7 @@ function getDeliveryType() {
 function getDeliveryPrice() {
 
     const wilaya = wilayaSelect.value;
+
     const type = getDeliveryType();
 
     if (!wilaya || !type || !deliveryPrices[wilaya]) {
@@ -415,7 +541,10 @@ function getDeliveryPrice() {
 
 function updateCommuneField() {
 
+    if (!communeGroup) return;
+
     const wilaya = wilayaSelect.value;
+
     const type = getDeliveryType();
 
     if (type === "domicile") {
@@ -476,6 +605,7 @@ function updateCommuneField() {
             const option = document.createElement("option");
 
             option.value = commune;
+
             option.textContent = commune;
 
             communeSelect.appendChild(option);
@@ -487,6 +617,7 @@ function updateCommuneField() {
     }
 
     communeGroup.style.display = "none";
+
     communeGroup.innerHTML = "";
 
 }
@@ -497,6 +628,8 @@ function updateCommuneField() {
 ============================================ */
 
 function updateDelivery() {
+
+    if (!wilayaSelect) return;
 
     const wilaya = wilayaSelect.value;
 
@@ -515,7 +648,9 @@ function updateDelivery() {
             deliveryPrices[wilaya].bureau !== undefined;
 
         if (bureauLabel) {
+
             bureauLabel.style.display = hasBureau ? "" : "none";
+
         }
 
         if (!hasBureau && bureauRadio.checked) {
@@ -536,11 +671,19 @@ function updateDelivery() {
 
     const deliveryPrice = getDeliveryPrice();
 
-    deliveryPriceElement.textContent =
-        formatPrice(deliveryPrice);
+    if (deliveryPriceElement) {
 
-    checkoutTotal.textContent =
-        formatPrice(getCartTotal() + deliveryPrice);
+        deliveryPriceElement.textContent =
+            formatPrice(deliveryPrice);
+
+    }
+
+    if (checkoutTotal) {
+
+        checkoutTotal.textContent =
+            formatPrice(getCartTotal() + deliveryPrice);
+
+    }
 
 }
 
@@ -550,7 +693,9 @@ function updateDelivery() {
 ============================================ */
 
 if (wilayaSelect) {
+
     wilayaSelect.addEventListener("change", updateDelivery);
+
 }
 
 deliveryRadios.forEach(radio => {
@@ -569,6 +714,7 @@ function showProductInfo(product) {
     selectedSize = null;
 
     brand.textContent = product.brand || "";
+
     productName.textContent = product.name || "";
 
     productPrice.textContent =
@@ -581,6 +727,7 @@ function showProductInfo(product) {
         const button = document.createElement("button");
 
         button.className = "size";
+
         button.textContent = size;
 
         button.addEventListener("click", () => {
@@ -588,12 +735,15 @@ function showProductInfo(product) {
             selectedSize = size;
 
             document.querySelectorAll(".size").forEach(btn => {
+
                 btn.classList.remove("selected");
+
             });
 
             button.classList.add("selected");
 
             addButton.disabled = false;
+
             addButton.textContent = "ADD TO CART";
 
             buyNowButton.disabled = false;
@@ -605,6 +755,7 @@ function showProductInfo(product) {
     });
 
     addButton.disabled = true;
+
     addButton.textContent = "Pick a size";
 
     buyNowButton.disabled = true;
@@ -621,7 +772,9 @@ function moveCameraTo(product) {
     if (!store || !cameraScene || !product.element) return;
 
     const storeRect = store.getBoundingClientRect();
+
     const sceneRect = cameraScene.getBoundingClientRect();
+
     const shoeRect = product.element.getBoundingClientRect();
 
     const shoeCenterX =
@@ -643,6 +796,7 @@ function moveCameraTo(product) {
         sceneRect.top;
 
     const moveX = targetX - shoeCenterX * CAMERA_ZOOM;
+
     const moveY = targetY - shoeCenterY * CAMERA_ZOOM;
 
     cameraScene.style.transform =
@@ -673,6 +827,7 @@ function openZoom(product) {
     product.element.classList.add("selected");
 
     store.classList.add("product-selected");
+
     store.classList.add("camera-active");
 
     store.scrollTop = 0;
@@ -680,7 +835,9 @@ function openZoom(product) {
     productPanel.classList.add("open");
 
     requestAnimationFrame(() => {
+
         moveCameraTo(product);
+
     });
 
 }
@@ -701,11 +858,13 @@ function closeZoom() {
     shoe.classList.remove("selected");
 
     store.classList.remove("product-selected");
+
     store.classList.remove("camera-active");
 
     productPanel.classList.remove("open");
 
     selectedProduct = null;
+
     selectedSize = null;
 
 }
@@ -747,12 +906,25 @@ function setupProductClicks() {
                 product = {
 
                     id: shoe.dataset.id || null,
+
                     name: shoe.dataset.name || "",
+
                     brand: shoe.dataset.brand || "",
+
+                    color: shoe.dataset.color || "",
+
                     price: Number(shoe.dataset.price || 0),
-                    sizes: sizes,
-                    image: image ? image.src : "",
+
+                    sizes,
+
+                    image: image
+                        ? getImageUrl(
+                            image.getAttribute("src") || image.src
+                        )
+                        : "",
+
                     element: shoe,
+
                     imageElement: image
 
                 };
@@ -760,8 +932,11 @@ function setupProductClicks() {
             }
 
             if (selectedProduct === product) {
+
                 closeZoom();
+
                 return;
+
             }
 
             if (selectedProduct) return;
@@ -786,7 +961,9 @@ window.addEventListener("resize", () => {
         requestAnimationFrame(() => {
 
             if (selectedProduct) {
+
                 moveCameraTo(selectedProduct);
+
             }
 
         });
@@ -809,7 +986,9 @@ document.addEventListener("click", event => {
         cart.contains(event.target) ||
         event.target.closest("#cartButton")
     ) {
+
         return;
+
     }
 
     closeZoom();
@@ -851,8 +1030,11 @@ addButton.addEventListener("click", () => {
     if (!selectedProduct || selectedSize === null) return;
 
     cartItems.push({
+
         product: selectedProduct,
+
         size: selectedSize
+
     });
 
     updateCart();
@@ -871,8 +1053,11 @@ buyNowButton.addEventListener("click", () => {
     if (!selectedProduct || selectedSize === null) return;
 
     cartItems.push({
+
         product: selectedProduct,
+
         size: selectedSize
+
     });
 
     updateCart();
@@ -910,27 +1095,36 @@ function updateCart() {
     cartItems.forEach((item, index) => {
 
         const div = document.createElement("div");
+
         div.className = "cart-item";
 
         const img = document.createElement("img");
+
         img.src = item.product.image || "";
+
         img.alt = item.product.name;
 
         const info = document.createElement("div");
+
         info.className = "cart-info";
 
         const name = document.createElement("strong");
+
         name.textContent = item.product.name;
 
         const details = document.createElement("small");
+
         details.textContent =
             `Size ${item.size} · ${formatPrice(item.product.price)}`;
 
         info.append(name, details);
 
         const remove = document.createElement("button");
+
         remove.className = "remove";
+
         remove.textContent = "×";
+
         remove.setAttribute("aria-label", "Remove product");
 
         remove.addEventListener("click", event => {
@@ -1009,13 +1203,16 @@ function updateCheckoutSummary() {
     cartItems.forEach(item => {
 
         const div = document.createElement("div");
+
         div.className = "checkout-product";
 
         const name = document.createElement("span");
+
         name.textContent =
             `${item.product.name} · Size ${item.size}`;
 
         const price = document.createElement("span");
+
         price.textContent =
             formatPrice(item.product.price);
 
@@ -1101,7 +1298,9 @@ checkoutForm.addEventListener("submit", async event => {
     }
 
     const firstName = document.getElementById("firstName").value.trim();
+
     const lastName = document.getElementById("lastName").value.trim();
+
     const phone = document.getElementById("phone").value.trim();
 
     if (!firstName || !lastName || !phone) {
@@ -1115,21 +1314,29 @@ checkoutForm.addEventListener("submit", async event => {
     const order = {
 
         firstName,
+
         lastName,
+
         phone,
 
         wilaya,
+
         commune,
 
         deliveryType,
+
         deliveryPrice,
 
         products: cartItems.map(item => ({
 
             name: item.product.name,
+
             brand: item.product.brand,
+
             size: item.size,
+
             price: Number(item.product.price),
+
             quantity: 1
 
         })),
@@ -1143,6 +1350,7 @@ checkoutForm.addEventListener("submit", async event => {
     if (submitButton) {
 
         submitButton.disabled = true;
+
         submitButton.textContent = "Sending...";
 
     }
@@ -1165,9 +1373,13 @@ checkoutForm.addEventListener("submit", async event => {
         let result = {};
 
         try {
+
             result = await response.json();
+
         } catch {
+
             throw new Error("Invalid server response");
+
         }
 
         if (!response.ok || !result.success) {
@@ -1205,6 +1417,7 @@ checkoutForm.addEventListener("submit", async event => {
         if (submitButton) {
 
             submitButton.disabled = false;
+
             submitButton.textContent = "Confirm Order";
 
         }
@@ -1236,17 +1449,22 @@ function showMessage(text) {
 
 
 /* ============================================
-   START
+   START APPLICATION
 ============================================ */
 
 function startApp() {
 
-    // تشغيل الموقع فورًا دون انتظار Backend
-    setupProductClicks();
+    // 1. Read HTML products immediately.
+    loadProductsFromHTML();
 
+    // 2. Initialize cart immediately.
     updateCart();
 
-    // تحميل المنتجات في الخلفية
+    // 3. Initialize delivery.
+    updateDelivery();
+
+    // 4. Ask backend in the background.
+    //    Empty or failed response cannot erase HTML products.
     loadProductsFromServer();
 
 }

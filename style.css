@@ -1190,3 +1190,68 @@ button {
 .delivery-price-box strong {
     color: #e5c7a7;
 }
+/* ============================================
+   SOLE FIXES
+============================================ */
+
+.shoe-wall {
+    min-height: 220px;
+}
+
+.shoe-place {
+    min-width: 0;
+}
+
+.shoe-place img {
+    pointer-events: none;
+}
+
+.product-panel {
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.checkout-panel {
+    overflow-y: auto;
+}
+
+.checkout-box {
+    margin: auto;
+}
+
+.confirm-order:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#checkout:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media(max-width: 600px) {
+    .product-panel {
+        width: min(43%, 230px);
+        right: 10px;
+    }
+
+    .shoe-wall {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .checkout-panel {
+        align-items: flex-start;
+    }
+
+    .checkout-box {
+        margin: auto;
+    }
+}
+
+
+
+
+
+
+
+
